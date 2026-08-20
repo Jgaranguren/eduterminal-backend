@@ -15,13 +15,15 @@ export default async function handler(req, res) {
   }
   
   try {
-    const { apiKey, messages, model, max_tokens } = req.body;
-    
-    // Validate API key
-    if (!apiKey || !apiKey.startsWith('sk-ant-')) {
-      return res.status(400).json({ error: 'Invalid API key format' });
+    const { messages, model, max_tokens } = req.body;
+
+    // Use the server's own key — never trust a key from the client
+    const apiKey = process.env.ANTHROPIC_API_KEY;
+    if (!apiKey) {
+      console.error('ANTHROPIC_API_KEY is not set on the server');
+      return res.status(500).json({ error: 'Server is not configured with an API key' });
     }
-    
+
     // Make request to Anthropic API
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
